@@ -19,3 +19,15 @@ The pipeline role gets lock_timeout and statement_timeout in the setup script, a
 
 ## D-06 Ground truth kept apart (2026-12-25)
 True outcomes of planted flaws live where ingestion, dbt and the model cannot read them, and are used only to score. Layout decided in Step 2.
+
+## D-07 Defaults confirmed (2026-12-28)
+Indian setting, four methods (upi, card, netbanking, wallet), 8 merchants, 12 months, about 200k orders. Values live in generator/params.yaml.
+
+## D-08 Data-science target is F11 only (2026-12-28)
+The model predicts settlement problems (payments left out of a batch). F10 and F12 to F14 are left to the rule-based layers, so the model does not just relearn rules.
+
+## D-09 Held-back flaws are in the public spec from the start (2026-12-28)
+H1 to H3 are committed now. The rules-and-model freeze commit must come before any held-back scoring, so git history shows the order.
+
+## D-10 Ground truth lives outside the repo (2026-12-28)
+TRUTH_DIR (default ~/settlesense_truth), read only by code under scoring/.
