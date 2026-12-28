@@ -34,3 +34,6 @@ TRUTH_DIR (default ~/settlesense_truth), read only by code under scoring/.
 
 ## D-11 Large amount definition (2026-12-28)
 amount_above_p90 is the global 90th percentile of order amount over the full history, not per merchant.
+
+## D-12 Gateway events keep planted flags and realized order (2026-12-28)
+Late events also reorder arrivals, so realized out-of-order arrivals exceed the planted 2%. truth_events keeps planted_late, planted_duplicate, planted_out_of_order and arrives_out_of_order (computed from received times). Event fees come from generator/fees.py. Refund and settlement events come in later steps.
