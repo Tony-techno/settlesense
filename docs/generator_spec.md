@@ -94,7 +94,7 @@ Thresholds are chosen now, not tuned. Changing one later needs a dated entry in 
 
 ### Data scientist
 - Target: per payment, label_problem = a captured payment settled later than its expected date plus 2 business days, or never (F11 only). Features: only what is known when the capture event arrives (method, merchant, amount, IST hour, weekday, delivery delay, retry count). Nothing from settlement events, bank files or later webhooks.
-- Planted signal: F11 probability rises with method, amount band and late delivery, with one wallet-by-large-amount interaction, all in params. The model can only find what was planted; it is not evidence of real-world skill.
+- Planted signal: F11 probability rises with method, amount band and late delivery, with one wallet-by-large-amount interaction, all in params. Large amount means above the global 90th percentile of order amount over the full history. The model can only find what was planted; it is not evidence of real-world skill.
 - Baselines first: B1 per-method base rate; B2 rule "wallet, or amount above the 95th percentile, or late delivery"; B3 trailing per-merchant rate. Then logistic regression; gradient boosting only if logistic fails the pass rule.
 - Evaluation: rolling-origin by month, 6 origins (July to December), the same refit schedule for every method. Metrics: precision and recall at a 3% flag budget per month, and PR-AUC. Not accuracy.
 - DS1 Pass: recall at the budget is at least 0.05 above the best baseline in at least 4 of 6 months, and pooled precision at the budget is not below the best baseline's. Months share training data, so 6 origins are fewer independent tests; differences under 0.03 are not read.

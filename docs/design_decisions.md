@@ -31,3 +31,6 @@ H1 to H3 are committed now. The rules-and-model freeze commit must come before a
 
 ## D-10 Ground truth lives outside the repo (2026-12-28)
 TRUTH_DIR (default ~/settlesense_truth), read only by code under scoring/.
+
+## D-11 Large amount definition (2026-12-28)
+amount_above_p90 is the global 90th percentile of order amount over the full history, not per merchant.
