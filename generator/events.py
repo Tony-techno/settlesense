@@ -52,10 +52,16 @@ def build_events(p, pay):
     delay = np.where(late, rng.integers(60, f2["max_delay_days"] * 86400 + 1, size=n),
                      rng.integers(1, 11, size=n))
     recv = created + delay.astype("timedelta64[s]")
+    auth_pos = pd.Series(np.flatnonzero(is_auth), index=pid[is_auth])
+    # On-time deliveries stay in order: a capture arrives after its authorization
+    # unless one of them is late; F02 alone owns all reordering.
+    cp = np.flatnonzero(is_cap)
+    ap = auth_pos.loc[pid[cp]].to_numpy()
+    ok = ~late[cp] & ~late[ap]
+    recv[cp[ok]] = np.maximum(recv[cp[ok]], recv[ap[ok]] + np.timedelta64(1, "s"))
     # F02: some authorizations arrive just after their capture
     pick = is_cap & (rng.random(n) < f2["out_of_order_rate"])
     gap = rng.integers(1, 121, size=n)
-    auth_pos = pd.Series(np.flatnonzero(is_auth), index=pid[is_auth])
     tgt = auth_pos.loc[pid[pick]].to_numpy()
     recv[tgt] = recv[pick] + gap[pick].astype("timedelta64[s]")
     ooo = np.zeros(n, dtype=bool)
@@ -85,7 +91,8 @@ def build_events(p, pay):
     auth_first = pd.Series(recv[is_auth], index=pid[is_auth])
     flipped = auth_first.loc[cap_first.index] > cap_first
     bad = list(flipped.index[flipped.to_numpy()])
-    arrives_ooo = is_auth & np.isin(pid, bad)
+    arrives_ooo = np.zeros(n, dtype=bool)
+    arrives_ooo[auth_pos.loc[bad].to_numpy()] = True
     truth_events = pd.DataFrame({
         "event_id": ev["event_id"], "payment_id": ev["payment_id"],
         "event_type": ev["event_type"], "n_deliveries": k,

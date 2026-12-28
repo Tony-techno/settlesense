@@ -117,3 +117,10 @@ def test_utc_dates_differ_from_ist_exactly_before_0530(w):
     mismatch = ist.dt.normalize() != utc.dt.normalize()
     early = (ist - ist.dt.normalize()) < pd.Timedelta(minutes=330)
     assert mismatch.any() and mismatch.equals(early)
+
+
+def test_reordering_only_from_planted_causes(w):
+    te = w[3]
+    a = te[te["event_type"] == "payment.authorized"]
+    unexplained = a["arrives_out_of_order"] & ~a["planted_out_of_order"] & ~a["planted_late"]
+    assert not unexplained.any()

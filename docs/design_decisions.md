@@ -36,4 +36,7 @@ TRUTH_DIR (default ~/settlesense_truth), read only by code under scoring/.
 amount_above_p90 is the global 90th percentile of order amount over the full history, not per merchant.
 
 ## D-12 Gateway events keep planted flags and realized order (2026-12-28)
-Late events also reorder arrivals, so realized out-of-order arrivals exceed the planted 2%. truth_events keeps planted_late, planted_duplicate, planted_out_of_order and arrives_out_of_order (computed from received times). Event fees come from generator/fees.py. Refund and settlement events come in later steps.
+The first version let ordinary 1-10 s delivery jitter reorder 3,944 of 18,064 unflagged payments (21.8%, 20k orders), so the planted 2% meant nothing. On-time deliveries now stay in order; reordering comes only from planted out-of-order events and late authorizations, so realized reordering exceeds the planted 2% only by the late ones. truth_events keeps planted_late, planted_duplicate, planted_out_of_order and arrives_out_of_order (computed from received times). Event fees come from generator/fees.py. Refund and settlement events come in later steps.
+
+## D-13 Replace np.isin on object arrays (2026-12-28)
+cProfile at 60k orders: np.isin on an object array took 24.3 of 24.9 s, and the full build took 301 s at 200k orders. Replaced with a position lookup. A lesson for the habit list: profile before blaming a line.
