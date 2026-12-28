@@ -50,7 +50,7 @@ def test_structure():
     assert o["amount_paise"].dtype == np.int64
     assert o["amount_paise"].between(p["min_amount_paise"], p["max_amount_paise"]).all()
     day0 = np.datetime64(p["history"]["start"])
-    day1 = np.datetime64(p["history"]["end"]) + 1
+    day1 = np.datetime64(p["history"]["end"], "D") + np.timedelta64(1, "D")
     assert (o["created_at_ist"].to_numpy() >= day0).all()
     assert (o["created_at_ist"].to_numpy() < day1).all()
 
