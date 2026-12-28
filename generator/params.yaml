@@ -56,3 +56,8 @@ heldback:
   H2: {rate: 0.004}
   H3: {rate: 0.0005}
 s1_change: {wallet_share_after: 0.20, wallet_capture_delay_median_seconds: {before: 3, after: 10800}}
+traffic:              # assumptions; weekday list starts on Monday
+  weekday_weights: [1.0, 1.0, 1.0, 1.0, 1.1, 1.3, 0.8]
+  hour_weights: [0.3, 0.2, 0.15, 0.1, 0.1, 0.15, 0.3, 0.6, 0.9, 1.2, 1.4, 1.5,
+    1.5, 1.4, 1.3, 1.3, 1.4, 1.5, 1.6, 1.7, 1.6, 1.3, 0.9, 0.5]
+max_amount_paise: 20000000

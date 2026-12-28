@@ -71,3 +71,10 @@ def test_references_and_minimum_effect():
     assert set(P["fee_plans"]["B"]) <= set(P["fee_plans"]["A"])
     assert set(P["fee_plans"]["A"]) == set(P["method_mix"])
     assert P["flaws"]["min_effect_paise"] == 1000 and "1000 paise" in SPEC
+
+
+def test_traffic_and_amount_cap():
+    t = P["traffic"]
+    assert len(t["weekday_weights"]) == 7 and len(t["hour_weights"]) == 24
+    assert all(w > 0 for w in t["weekday_weights"] + t["hour_weights"])
+    assert P["max_amount_paise"] > P["min_amount_paise"]
