@@ -29,7 +29,9 @@ def run(out, truth, params_path=None, orders_total=None):
     for name, df in (("world_orders", orders), ("world_payments", pay),
                      ("truth_events", te), ("truth_flaws", tf)):
         df.to_parquet(truth / f"{name}.parquet", index=False)
-    counts = {"events": len(te), "deliveries": len(deliveries),
+    counts = {"order_outcomes": {k: int(v) for k, v in
+                                 orders["true_outcome"].value_counts().items()},
+              "events": len(te), "deliveries": len(deliveries),
               "planted_duplicate_events": int(te["planted_duplicate"].sum()),
               "planted_late_events": int(te["planted_late"].sum()),
               "planted_out_of_order": int(te["planted_out_of_order"].sum()),

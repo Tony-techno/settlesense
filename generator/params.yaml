@@ -61,3 +61,7 @@ traffic:              # assumptions; weekday list starts on Monday
   hour_weights: [0.3, 0.2, 0.15, 0.1, 0.1, 0.15, 0.3, 0.6, 0.9, 1.2, 1.4, 1.5,
     1.5, 1.4, 1.3, 1.3, 1.4, 1.5, 1.6, 1.7, 1.6, 1.3, 0.9, 0.5]
 max_amount_paise: 20000000
+order_outcomes:       # shares of all orders; the rest are paid. Assumptions.
+  cancelled_share: 0.02
+  unpaid_share: 0.03
+  phantom_share: 0.002   # F15: the ledger will say paid, the gateway has nothing

@@ -31,9 +31,10 @@ def test_deterministic(w):
 def test_event_counts_by_type(w):
     p, pay, d, te, tf = w
     vc = te["event_type"].value_counts()
+    n_cap = int((pay["status"] == "captured").sum())
     n_failed = int((pay["status"] == "failed").sum())
-    assert vc["payment.authorized"] == N and vc["payment.captured"] == N
-    assert vc["payment.failed"] == n_failed and len(te) == 2 * N + n_failed
+    assert vc["payment.authorized"] == n_cap and vc["payment.captured"] == n_cap
+    assert vc["payment.failed"] == n_failed and len(te) == 2 * n_cap + n_failed
 
 
 def test_deliveries_match_truth(w):
@@ -68,7 +69,8 @@ def test_planted_rates_inside_binomial_range(w):
     f1, f2 = p["flaws"]["F01"], p["flaws"]["F02"]
     assert in_range(te["planted_duplicate"].sum(), n, f1["rate"])
     assert in_range(te["planted_late"].sum(), n, f2["late_rate"])
-    assert in_range(te["planted_out_of_order"].sum(), N, f2["out_of_order_rate"])
+    n_cap = int((pay["status"] == "captured").sum())
+    assert in_range(te["planted_out_of_order"].sum(), n_cap, f2["out_of_order_rate"])
     assert set(te.loc[te["planted_duplicate"], "n_deliveries"].unique()) == {2, 3, 4}
     assert (tf["flaw_id"] == "F01").sum() == te["planted_duplicate"].sum()
     assert (tf["flaw_id"] == "F02").sum() == (
@@ -104,7 +106,7 @@ def test_event_fees_match_fee_function(w):
     exp = pd.DataFrame({"payment_id": cap["payment_id"].to_numpy(), "fee": f, "tax": t})
     ev = d[d["event_type"] == "payment.captured"].drop_duplicates("event_id")
     ev = ev.merge(exp, on="payment_id")
-    assert len(ev) == N
+    assert len(ev) == len(cap)
     assert (ev["fee_paise"] == ev["fee"]).all() and (ev["tax_paise"] == ev["tax"]).all()
     other = d[d["event_type"] != "payment.captured"]
     assert (other["fee_paise"] == 0).all() and (other["tax_paise"] == 0).all()

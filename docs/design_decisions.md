@@ -46,3 +46,6 @@ The spec put realized flaw counts in the landing manifest. Counts of planted fla
 
 ## D-15 Gateway files are named by UTC received date (2026-12-28)
 Because of F06 and F02, files exist before 2025-01-01 (events created just after IST midnight on 1 January have a UTC date of 31 December) and for 3 days after 2025-12-31 (late deliveries). Freshness checks must expect this.
+
+## D-16 Orders have outcomes (2026-12-29)
+Of all orders: 2% cancelled (no attempts), 3% unpaid (one failed attempt, no capture), 0.2% phantom (no gateway activity; the ledger will wrongly say paid, F15), the rest paid. The label true_outcome lives only in the world table under TRUTH_DIR. It is drawn from its own random stream, so orders are unchanged for the same seed; payment and event ids shift. The volume figures in spec section 1 describe the old world and are estimates; computed figures replace them after the next full run.

@@ -57,16 +57,21 @@ def test_structure():
 
 def test_attempts():
     o, pay = build_world(params())
-    assert set(pay["order_id"]) == set(o["order_id"])
-    captured = (pay["status"] == "captured").groupby(pay["order_id"]).sum()
-    assert (captured == 1).all()
-    assert pay.groupby("order_id").size().max() <= 2
+    out = o.set_index("order_id")["true_outcome"]
+    att = pay.groupby("order_id").size().reindex(o["order_id"], fill_value=0).to_numpy()
+    cap = ((pay["status"] == "captured").groupby(pay["order_id"]).sum()
+           .reindex(o["order_id"], fill_value=0).to_numpy())
+    oc = out.loc[o["order_id"]].to_numpy()
+    assert (att[(oc == "cancelled") | (oc == "phantom")] == 0).all()
+    assert (cap[oc == "paid"] == 1).all() and (att[oc == "paid"] <= 2).all()
+    assert (att[oc == "unpaid"] == 1).all() and (cap[oc == "unpaid"] == 0).all()
     m = pay.merge(o[["order_id", "created_at_ist"]], on="order_id")
     assert (m["attempted_at_ist"] > m["created_at_ist"]).all()
-    f = pay[pay["status"] == "failed"]
-    c = pay[(pay["status"] == "captured") & (pay["attempt_no"] == 2)]
-    assert set(f["order_id"]) == set(c["order_id"])
-    mm = f.merge(c, on="order_id", suffixes=("_f", "_c"))
+    pp = pay[pay["order_id"].map(out).eq("paid")]
+    f = pp[pp["status"] == "failed"]
+    c2 = pp[(pp["status"] == "captured") & (pp["attempt_no"] == 2)]
+    assert set(f["order_id"]) == set(c2["order_id"])
+    mm = f.merge(c2, on="order_id", suffixes=("_f", "_c"))
     assert (mm["attempted_at_ist_c"] > mm["attempted_at_ist_f"]).all()
 
 
@@ -77,7 +82,16 @@ def test_mix_inside_binomial_range():
         assert in_range((o["method"] == m).sum(), N, prob), m
     for m, d in p["merchants"].items():
         assert in_range((o["merchant_id"] == m).sum(), N, d["weight"]), m
-    assert in_range((pay["status"] == "failed").sum(), N, p["failed_first_attempt_share"])
+    oc = p["order_outcomes"]
+    shares = {"cancelled": oc["cancelled_share"], "unpaid": oc["unpaid_share"],
+              "phantom": oc["phantom_share"]}
+    shares["paid"] = 1 - sum(shares.values())
+    for k, prob in shares.items():
+        assert in_range((o["true_outcome"] == k).sum(), N, prob), k
+    paid_ids = set(o.loc[o["true_outcome"] == "paid", "order_id"])
+    first_failed = pay[(pay["attempt_no"] == 1) & (pay["status"] == "failed")
+                       & pay["order_id"].isin(paid_ids)]
+    assert in_range(len(first_failed), len(paid_ids), p["failed_first_attempt_share"])
     hw = np.array(p["traffic"]["hour_weights"], dtype=float)
     night = (o["created_at_ist"].dt.hour < 5).sum()
     assert in_range(night, N, hw[:5].sum() / hw.sum())

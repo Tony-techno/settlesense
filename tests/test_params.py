@@ -78,3 +78,9 @@ def test_traffic_and_amount_cap():
     assert len(t["weekday_weights"]) == 7 and len(t["hour_weights"]) == 24
     assert all(w > 0 for w in t["weekday_weights"] + t["hour_weights"])
     assert P["max_amount_paise"] > P["min_amount_paise"]
+
+
+def test_order_outcomes():
+    o = P["order_outcomes"]
+    assert set(o) == {"cancelled_share", "unpaid_share", "phantom_share"}
+    assert all(0 < v < 1 for v in o.values()) and sum(o.values()) < 1

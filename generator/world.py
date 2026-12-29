@@ -53,7 +53,14 @@ def build_world(p):
         "merchant_id": merchant, "method": method,
         "amount_paise": amount, "created_at_ist": created})
 
-    failed = rng.random(n) < p["failed_first_attempt_share"]
+    oc = p["order_outcomes"]
+    u = np.random.default_rng([p["seed"], 2]).random(n)
+    edges = np.cumsum([oc["cancelled_share"], oc["unpaid_share"], oc["phantom_share"]])
+    outcome = np.array(["cancelled", "unpaid", "phantom", "paid"])[
+        np.searchsorted(edges, u, side="right")]
+    orders["true_outcome"] = outcome
+    paid, unpaid = outcome == "paid", outcome == "unpaid"
+    failed = (rng.random(n) < p["failed_first_attempt_share"]) & paid
     t0 = created + rng.integers(5, 121, size=n).astype("timedelta64[s]")
     t_retry = t0 + rng.integers(60, 901, size=n).astype("timedelta64[s]")
     idx = np.arange(n)
@@ -63,9 +70,10 @@ def build_world(p):
         return base.iloc[i].assign(attempt_no=k, status=status, attempted_at_ist=t)
 
     rows = pd.concat([
-        take(idx[~failed], 1, "captured", t0[~failed]),
+        take(idx[paid & ~failed], 1, "captured", t0[paid & ~failed]),
         take(idx[failed], 1, "failed", t0[failed]),
-        take(idx[failed], 2, "captured", t_retry[failed])])
+        take(idx[failed], 2, "captured", t_retry[failed]),
+        take(idx[unpaid], 1, "failed", t0[unpaid])])
     payments = rows.sort_values(["order_id", "attempt_no"], kind="stable")
     payments = payments.reset_index(drop=True)
     payments.insert(0, "payment_id", [f"P{i:07d}" for i in range(1, len(payments) + 1)])
