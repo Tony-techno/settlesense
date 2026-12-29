@@ -40,3 +40,9 @@ The first version let ordinary 1-10 s delivery jitter reorder 3,944 of 18,064 un
 
 ## D-13 Replace np.isin on object arrays (2026-12-28)
 cProfile at 60k orders: np.isin on an object array took 24.3 of 24.9 s, and the full build took 301 s at 200k orders. Replaced with a position lookup. A lesson for the habit list: profile before blaming a line.
+
+## D-14 Realized counts are truth, not manifest (2026-12-28)
+The spec put realized flaw counts in the landing manifest. Counts of planted flaws tell the pipeline how many exist, so they are written to TRUTH_DIR/realized_counts.json instead. The manifest keeps seed, orders_total, params hash, and per-file rows and checksums.
+
+## D-15 Gateway files are named by UTC received date (2026-12-28)
+Because of F06 and F02, files exist before 2025-01-01 (events created just after IST midnight on 1 January have a UTC date of 31 December) and for 3 days after 2025-12-31 (late deliveries). Freshness checks must expect this.

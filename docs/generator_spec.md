@@ -65,7 +65,7 @@ A separate 30-day file set. On 2026-01-15 an undocumented rule change defers wal
 - Location: TRUTH_DIR, default ~/settlesense_truth, outside the repo. Never mounted in a container, never loaded into Postgres, never put in the object store. Only code under scoring/ reads it.
 - Files (Parquet): truth_flaws (flaw_id, entity_type, entity_id, business_date, effect_paise, expected_outcome, held_back), truth_batches (settlement_id, true_expected_net, true_paid, status, cause), truth_payments (payment_id, true_final_state, settled_batch_id, label_problem), truth_events (event_id, deliveries).
 - A test fails if any file under ingestion/, dbt_project/, ml/, serving/ or pipeline/ contains the text TRUTH_DIR or truth_. Crude, but cheap.
-- The manifest (seed, params hash, realized counts, landing-file checksums) sits with the landing files and holds no truth.
+- The manifest (seed, orders_total, params hash, per-file row counts and checksums) sits with the landing files and holds no truth. Realized flaw counts are truth and go to TRUTH_DIR/realized_counts.json.
 - Generator tests: G1 same seed twice gives identical checksums; G2 realized rates sit inside a binomial 99.9% range computed by code; G3 every defect has effect of at least 1000 paise; G4 every batch with no defect has |payout - expected| at most n paise.
 
 ## 8. Pass and fail rules (written before any code)
