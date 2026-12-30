@@ -6,8 +6,11 @@ import os
 import time
 from pathlib import Path
 
+import pandas as pd
+
 from generator.events import build_events
-from generator.landing import write_gateway, write_manifest
+from generator.landing import write_gateway, write_ledger, write_manifest
+from generator.ledger import build_ledger
 from generator.world import ROOT, build_world, load_params
 
 
@@ -22,16 +25,18 @@ def run(out, truth, params_path=None, orders_total=None):
     if out.exists() and any(out.iterdir()):
         raise SystemExit(f"output directory is not empty: {out}")
     orders, pay = build_world(p)
-    deliveries, te, tf = build_events(p, pay)
-    files = write_gateway(deliveries, out)
-    write_manifest(out, p, params_path, files)
+    deliveries, te, tf_events = build_events(p, pay)
+    ledger, tf_ledger = build_ledger(p, orders)
+    tf = pd.concat([tf_events, tf_ledger], ignore_index=True)
+    write_manifest(out, p, params_path, gateway=write_gateway(deliveries, out),
+                   ledger=write_ledger(ledger, out))
     truth.mkdir(parents=True, exist_ok=True)
     for name, df in (("world_orders", orders), ("world_payments", pay),
                      ("truth_events", te), ("truth_flaws", tf)):
         df.to_parquet(truth / f"{name}.parquet", index=False)
     counts = {"order_outcomes": {k: int(v) for k, v in
                                  orders["true_outcome"].value_counts().items()},
-              "events": len(te), "deliveries": len(deliveries),
+              "events": len(te), "deliveries": len(deliveries), "ledger_rows": len(ledger),
               "planted_duplicate_events": int(te["planted_duplicate"].sum()),
               "planted_late_events": int(te["planted_late"].sum()),
               "planted_out_of_order": int(te["planted_out_of_order"].sum()),

@@ -49,3 +49,6 @@ Because of F06 and F02, files exist before 2025-01-01 (events created just after
 
 ## D-16 Orders have outcomes (2026-12-29)
 Of all orders: 2% cancelled (no attempts), 3% unpaid (one failed attempt, no capture), 0.2% phantom (no gateway activity; the ledger will wrongly say paid, F15), the rest paid. The label true_outcome lives only in the world table under TRUTH_DIR. It is drawn from its own random stream, so orders are unchanged for the same seed; payment and event ids shift. The volume figures in spec section 1 describe the old world and are estimates; computed figures replace them after the next full run.
+
+## D-17 Ledger extract design (2026-12-29)
+merchant_code equals merchant_id. Invoice numbers are per-merchant sequences assigned before orphan removal, so missing orders leave gaps (a realistic, discoverable signal, listed as a known property). ledger_status is the final status at extraction time. Orphan payments are drawn from paid orders. Phantom orders appear in the ledger as paid (F15). flaws.F15.orphan_order_rate must equal order_outcomes.phantom_share (tested); phantom_share drives the data. Merchant names are invented.

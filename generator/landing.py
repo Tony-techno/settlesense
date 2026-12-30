@@ -47,12 +47,24 @@ def write_gateway(deliveries, out_dir):
     return files
 
 
-def write_manifest(out_dir, p, params_path, files):
+def write_ledger(ledger, out_dir):
+    """One CSV per IST order date. Returns [{name, rows, sha256}]."""
+    out = Path(out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    files = []
+    for day, g in ledger.groupby(ledger["created_at"].str[:10], sort=True):
+        path = out / f"ledger_orders_{day.replace('-', '')}.csv"
+        g.to_csv(path, index=False, lineterminator="\n", encoding="utf-8")
+        files.append({"name": path.name, "rows": len(g), "sha256": sha256_file(path)})
+    return files
+
+
+def write_manifest(out_dir, p, params_path, **sources):
     """Seed, size, params hash, per-file rows and checksums. No truth here."""
     m = {"synthetic": True, "seed": p["seed"], "orders_total": p["orders_total"],
          "params_sha256": sha256_file(params_path),
-         "sources": {"gateway": {"files": files,
-                                 "rows": sum(f["rows"] for f in files)}}}
+         "sources": {name: {"files": files, "rows": sum(f["rows"] for f in files)}
+                     for name, files in sorted(sources.items())}}
     path = Path(out_dir) / "manifest.json"
     path.write_text(json.dumps(m, indent=2, sort_keys=True) + "\n")
     return m

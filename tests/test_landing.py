@@ -5,6 +5,7 @@ import pandas as pd
 import pytest
 
 from generator.landing import sha256_file
+from generator.ledger import COLS
 from generator.run import run
 from generator.world import ROOT
 
@@ -60,7 +61,8 @@ def test_records_follow_the_contract(r):
 def test_no_truth_in_landing(r):
     base, _ = r
     files = list((base / "land").iterdir())
-    assert all(f.name.startswith("gateway_events_") or f.name == "manifest.json" for f in files)
+    assert all(f.name.startswith(("gateway_events_", "ledger_orders_")) or f.name == "manifest.json"
+               for f in files)
     blob = b"".join(f.read_bytes() for f in files)
     for word in (b"planted", b"truth", b"arrives_out_of_order", b"label_problem"):
         assert word not in blob
@@ -92,3 +94,17 @@ def test_run_refuses_unsafe_paths(tmp_path):
     (tmp_path / "full" / "x").write_text("x")
     with pytest.raises(SystemExit):
         run(tmp_path / "full", tmp_path / "t", orders_total=100)
+
+
+def test_ledger_files(r):
+    base, counts = r
+    m = json.loads((base / "land" / "manifest.json").read_text())
+    total = 0
+    for f in m["sources"]["ledger"]["files"]:
+        path = base / "land" / f["name"]
+        assert sha256_file(path) == f["sha256"]
+        df = pd.read_csv(path, dtype=str)
+        assert list(df.columns) == COLS and len(df) == f["rows"]
+        assert (df["created_at"].str[:10].str.replace("-", "") == f["name"][14:22]).all()
+        total += f["rows"]
+    assert total == m["sources"]["ledger"]["rows"] == counts["ledger_rows"]

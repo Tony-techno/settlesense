@@ -65,3 +65,12 @@ order_outcomes:       # shares of all orders; the rest are paid. Assumptions.
   cancelled_share: 0.02
   unpaid_share: 0.03
   phantom_share: 0.002   # F15: the ledger will say paid, the gateway has nothing
+merchant_names:       # invented names; renames apply from history.start + rename_day days
+  M1: {name: "Vantora Retail Pvt Ltd"}
+  M2: {name: "Kelvora Foods Pvt Ltd", renamed: "Kelvora Fresh Pvt Ltd"}
+  M3: {name: "Mirabel Handlooms"}
+  M4: {name: "Quillon Books Ltd"}
+  M5: {name: "Tandrel Electronics Pvt Ltd"}
+  M6: {name: "Zephyra Fashions Pvt Ltd"}
+  M7: {name: "Orvane Home Pvt Ltd", renamed: "Orvane Living Pvt Ltd"}
+  M8: {name: "Brindle Toys LLP"}

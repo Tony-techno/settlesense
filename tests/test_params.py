@@ -84,3 +84,10 @@ def test_order_outcomes():
     o = P["order_outcomes"]
     assert set(o) == {"cancelled_share", "unpaid_share", "phantom_share"}
     assert all(0 < v < 1 for v in o.values()) and sum(o.values()) < 1
+
+
+def test_merchant_names_and_phantom_rate():
+    assert set(P["merchant_names"]) == set(P["merchants"])
+    for m, spec in P["merchant_names"].items():
+        assert ("renamed" in spec) == ("rename_day" in P["merchants"][m]), m
+    assert P["order_outcomes"]["phantom_share"] == P["flaws"]["F15"]["orphan_order_rate"]
